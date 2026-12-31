@@ -10,6 +10,15 @@ const userSchema = new mongoose.Schema({
             return !this.googleId;
         }
     },
+    resetPasswordToken: {
+    type: String,
+    default: null
+},
+
+resetPasswordExpires: {
+    type: Date,
+    default: null
+},
     fullname: { type: String, required: true },
     role: {
         type: String,

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { validateRegisterUser, validateLoginUser } from "../validator/auth.validator.js";
-import { googleCallback, login, register } from "../controllers/auth.controller.js";
+import { googleCallback, login, register,forgotPassword,resetPassword} from "../controllers/auth.controller.js";
 import passport from "passport";
 import { config } from "../config/config.js";
 
@@ -12,7 +12,8 @@ router.post('/register', validateRegisterUser, register)
 
 router.post("/login", validateLoginUser, login)
 
-
+router.post("/forgot-password", forgotPassword);
+router.post("/reset-password/:token", resetPassword);
 // /api/auth/google
 router.get("/google",
     passport.authenticate("google", { scope: [ "profile", "email" ] }))

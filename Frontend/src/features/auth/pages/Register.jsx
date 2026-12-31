@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hook/useAuth"
 import { Link, useNavigate } from 'react-router';
 import ContinueWithGoogle from '../components/ContinueWithGoogle';
+import { toast } from "react-toastify";
 
 const Register = () => {
 
     const { handleRegister } = useAuth()
     const navigate = useNavigate()
-
-    const [ formData, setFormData ] = useState({
+    const [showPassword, setShowPassword] = useState(false);
+    const [formData, setFormData] = useState({
         fullName: '',
         contactNumber: '',
         email: '',
@@ -20,22 +22,35 @@ const Register = () => {
         const { name, value, type, checked } = e.target;
         setFormData(prev => ({
             ...prev,
-            [ name ]: type === 'checkbox' ? checked : value
+            [name]: type === 'checkbox' ? checked : value
         }));
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        await handleRegister({
-            email: formData.email,
-            contact: formData.contactNumber,
-            password: formData.password,
-            isSeller: formData.isSeller,
-            fullname: formData.fullName
-        })
-        navigate("/")
-    };
 
+        try {
+            await handleRegister({
+                email: formData.email,
+                contact: formData.contactNumber,
+                password: formData.password,
+                isSeller: formData.isSeller,
+                fullname: formData.fullName
+            });
+
+            toast.success("Registration successful!");
+
+            navigate("/");
+
+        } catch (error) {
+
+            toast.error(
+                error.response?.data?.message ||
+                "Registration failed. Please try again."
+            );
+
+        }
+    };
     return (
         <div className="min-h-screen bg-[#0e0e0e] text-[#e5e2e1] font-sans selection:bg-[#FFD700] selection:text-[#131313] flex flex-col lg:flex-row">
 
@@ -119,16 +134,33 @@ const Register = () => {
 
                         {/* Password */}
                         <div className="flex flex-col">
-                            <label className="text-sm text-[#d0c6ab] mb-2 font-medium">Password</label>
-                            <input
-                                type="password"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                required
-                                className="bg-[#1c1b1b] lg:bg-[#0e0e0e] text-white border-b-2 border-[#4d4732] focus:border-[#FFD700] outline-none px-4 py-3 transition-colors duration-300 focus:bg-[#201f1f] lg:focus:bg-[#131313]"
-                                placeholder="••••••••"
-                            />
+                            <label className="text-sm text-[#d0c6ab] mb-2 font-medium">
+                                Password
+                            </label>
+
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required
+                                    className="w-full bg-[#1c1b1b] lg:bg-[#0e0e0e] text-white border-b-2 border-[#4d4732] focus:border-[#FFD700] outline-none px-4 py-3 pr-12 transition-colors duration-300 focus:bg-[#201f1f] lg:focus:bg-[#131313]"
+                                    placeholder="••••••••"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-[#d0c6ab] hover:text-[#FFD700]"
+                                >
+                                    {showPassword ? (
+                                        <EyeOff size={20} />
+                                    ) : (
+                                        <Eye size={20} />
+                                    )}
+                                </button>
+                            </div>
                         </div>
 
                         {/* Is Seller Checkbox */}

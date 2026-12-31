@@ -1,8 +1,8 @@
 import express from 'express';
 import { authenticateSeller } from '../middlewares/auth.middleware.js';
-import { createProduct } from '../controllers/product.controller.js';
+import { createProduct,getSellerProducts } from '../controllers/product.controller.js';
 import multer from "multer";
-import { createProductValidator } from '../validator/product.validator.js';
+import { createProductValidator} from '../validator/product.validator.js';
 
 
 const upload = multer({
@@ -17,20 +17,21 @@ const upload = multer({
 const router = express.Router();
     
 
-// router.post("/", authenticateSeller, createProductValidator, upload.array('images', 7), createProduct)
 
-router.post(
-    "/",
-    authenticateSeller,
-    upload.array("images", 7),
 
-    (req, res, next) => {
-        console.log("BODY:", req.body);
-        console.log("FILES:", req.files);
-        next();
-    },
+/**
+ * @route POST /api/products
+ * @description Create a new product
+ * @access Private (Seller only)
+ */
+router.post("/", authenticateSeller, upload.array('images', 7), createProductValidator, createProduct)
 
-    createProductValidator,
-    createProduct
-);
+
+/**
+ * @route GET /api/products/seller
+ * @description Get all products of the authenticated seller
+ * @access Private (Seller only)
+ */
+router.get("/seller", authenticateSeller, getSellerProducts)
+
 export default router;

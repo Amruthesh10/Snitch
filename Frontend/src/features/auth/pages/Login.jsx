@@ -1,12 +1,14 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../hook/useAuth";
 import { useNavigate } from "react-router";
 import ContinueWithGoogle from '../components/ContinueWithGoogle';
+import { toast } from "react-toastify";
 const Login = () => {
     const { handleLogin } = useAuth();
     const navigate = useNavigate();
-
-    const [ formData, setFormData ] = useState({
+    const [showPassword, setShowPassword] = useState(false);
+    const [formData, setFormData] = useState({
         email: '',
         password: ''
     });
@@ -15,7 +17,7 @@ const Login = () => {
         const { name, value } = e.target;
         setFormData(prev => ({
             ...prev,
-            [ name ]: value
+            [name]: value
         }));
     };
 
@@ -26,8 +28,13 @@ const Login = () => {
                 email: formData.email,
                 password: formData.password
             });
+            toast.success("Login successful!");
             navigate("/");
         } catch (error) {
+            toast.error(
+                error.response?.data?.message ||
+                "Login failed. Please try again."
+            );
             console.error("Login failed", error);
         }
     };
@@ -88,18 +95,34 @@ const Login = () => {
                         {/* Password */}
                         <div className="flex flex-col">
                             <div className="flex items-center justify-between mb-2">
-                                <label className="text-sm text-[#d0c6ab] font-medium">Password</label>
-                                <a href="#" className="text-xs text-[#999077] hover:text-[#FFD700] transition-colors">Forgot password?</a>
+                                <label className="text-sm text-[#d0c6ab] font-medium">
+                                    Password
+                                </label>
+
+                                <a href="/forgot-password" className="text-xs text-[#999077] hover:text-[#FFD700] transition-colors">
+                                    Forgot password?
+                                </a>
                             </div>
-                            <input
-                                type="password"
-                                name="password"
-                                value={formData.password}
-                                onChange={handleChange}
-                                required
-                                className="bg-[#1c1b1b] lg:bg-[#0e0e0e] text-white border-b-2 border-[#4d4732] focus:border-[#FFD700] outline-none px-4 py-3 transition-colors duration-300 focus:bg-[#201f1f] lg:focus:bg-[#131313]"
-                                placeholder="••••••••"
-                            />
+
+                            <div className="relative">
+                                <input
+                                    type={showPassword ? "text" : "password"}
+                                    name="password"
+                                    value={formData.password}
+                                    onChange={handleChange}
+                                    required
+                                    className="w-full bg-[#1c1b1b] lg:bg-[#0e0e0e] text-white border-b-2 border-[#4d4732] focus:border-[#FFD700] outline-none px-4 py-3 pr-12 transition-colors duration-300 focus:bg-[#201f1f] lg:focus:bg-[#131313]"
+                                    placeholder="••••••••"
+                                />
+
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#999077] hover:text-[#FFD700]"
+                                >
+                                    {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                </button>
+                            </div>
                         </div>
 
                         {/* Submit Button */}
